@@ -68,7 +68,13 @@ def _refusal(
     with (
         contextlib.ExitStack() as stack,
         patch.object(guards, "plugin_reasons", return_value=[]),
-        patch.object(guards, "device_isa", return_value=isa),
+        patch.object(
+            guards,
+            "get_device_target"
+            if hasattr(guards, "get_device_target")
+            else "device_isa",
+            return_value=isa,
+        ),
         patch.object(guards, "model_config_of") as model_config,
         patch.object(spec, "toolchain_reasons", return_value=list(toolchain)),
     ):

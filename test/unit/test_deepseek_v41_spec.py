@@ -67,7 +67,13 @@ def _refusal(hf=None, dtype="bfloat16", isa="sm_103", env=None, **args) -> str:
     with (
         contextlib.ExitStack() as stack,
         patch.object(guards, "plugin_reasons", return_value=[]),
-        patch.object(guards, "device_isa", return_value=isa),
+        patch.object(
+            guards,
+            "get_device_target"
+            if hasattr(guards, "get_device_target")
+            else "device_isa",
+            return_value=isa,
+        ),
         patch.object(guards, "model_config_of") as model_config,
         patch.object(spec, "flashinfer_ll_gemm_digest", return_value=None),
         patch.object(spec.importlib.util, "find_spec", return_value=object()),
