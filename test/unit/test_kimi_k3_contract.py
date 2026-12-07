@@ -17,7 +17,7 @@ from unittest.mock import Mock, patch
 
 import torch
 
-from sgl_nvidia_mega._sglang_spec import load_spec
+from sgl_nvidia_mega._sglang_spec import get_device_targets, load_spec
 
 try:
     from sglang.srt.kernel_plugins.nvidia.binding import (
@@ -98,7 +98,9 @@ class TestKimiK3Contract(unittest.TestCase):
         self.assertIn(REQUIRED_MEGAKERNEL_API_VERSION, (4, 5))
         self.assertEqual(SPEC.api_version, REQUIRED_MEGAKERNEL_API_VERSION)
         self.assertEqual(MEGAKERNEL_API_VERSION, REQUIRED_MEGAKERNEL_API_VERSION)
-        self.assertEqual(SPEC.requires.isas, frozenset({"sm_100", "sm_103"}))
+        self.assertEqual(
+            get_device_targets(SPEC.requires), frozenset({"sm_100", "sm_103"})
+        )
         self.assertEqual(SPEC.requires.tp_sizes, frozenset({8}))
         self.assertEqual(SPEC.requires.dtypes, frozenset({"bfloat16"}))
         self.assertEqual(SPEC.requires.decode_graph_backends, frozenset({"full"}))

@@ -8,7 +8,6 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     Step,
 )
 
@@ -33,7 +32,6 @@ SGLANG_READS = {
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
-        "Requirements",
         "Step",
     ),
     "srt/kernel_plugins/nvidia/binding.py|srt/megakernels/binding.py": (
@@ -52,6 +50,5 @@ __all__ = [
     "Numerics",
     "NumericsKind",
     "PreparationView",
-    "Requirements",
     "Step",
 ]

@@ -27,9 +27,9 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     Step,
     launch_options,
+    make_requirements,
     provider_api_version,
 )
 
@@ -415,9 +415,9 @@ def build_with_capture_widths(
 SPEC = MegakernelSpec(
     name="Kimi K3 packed-MXFP4",
     **launch_options(
-        Requirements(
+        make_requirements(
             # sm_100: GB200/B200; the kernels JIT for the live arch (sm_100a), no kernel change
-            isas=frozenset({"sm_100", "sm_103"}),
+            device_targets=frozenset({"sm_100", "sm_103"}),
             tp_sizes=frozenset({8}),
             resident_blocks=resident_blocks(),  # 152, or 148 with "sm148" in SGLANG_NVIDIA_MEGAKERNEL_SLOTS
             dtypes=frozenset({"bfloat16"}),

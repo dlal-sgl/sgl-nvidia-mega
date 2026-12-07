@@ -41,8 +41,8 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     launch_options,
+    make_requirements,
     provider_api_version,
 )
 from sgl_nvidia_mega.glm5_3 import HF_CONFIG, MODEL_TYPE, ll
@@ -254,12 +254,12 @@ def decode_graph_backends() -> frozenset:
 # glm5_3/sm107's TP size (sm107.TP_SIZE; the package is imported only at TP16)
 SM107_TP_SIZE = 16
 
-REQUIREMENTS = Requirements(
+REQUIREMENTS = make_requirements(
     # B300 / GB300 (SM103) and Rubin / VR NVL72 (SM107): the same kernels (the TP4
     # kernel units run ll/target.py's measured plans on SM103 and sm107/tp4.py's derived
     # ones on SM107, picked by targets.py);
     # TP16 runs glm5_3/sm107, on SM107 only
-    isas=frozenset({"sm_103", "sm_107"}),
+    device_targets=frozenset({"sm_103", "sm_107"}),
     tp_sizes=frozenset(tp for tp, _ in ACCEPTED) | {SM107_TP_SIZE},
     resident_blocks=RESIDENT_BLOCKS,
     dtypes=frozenset({"bfloat16"}),

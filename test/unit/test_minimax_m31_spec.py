@@ -17,7 +17,7 @@ from sglang.srt.model_executor.cuda_graph_config import default_cuda_graph_confi
 from sglang.srt.server_args import ServerArgs
 
 from sgl_nvidia_mega import plugin
-from sgl_nvidia_mega._sglang_spec import load_spec
+from sgl_nvidia_mega._sglang_spec import get_device_targets, load_spec
 from sgl_nvidia_mega.minimax_m31 import HF_CONFIG, SPARSE_CONFIG, draft, spec
 from sgl_nvidia_mega.minimax_m31.sm103 import nvcc
 
@@ -110,7 +110,10 @@ def test_both_specs_load_through_the_registry_and_offer_no_optional_entry():
         assert found is want, why
         # the draft shares the target's GPUs and contract version
         assert found.api_version == spec.API_VERSION
-        for field in ("isas", "tp_sizes", "dtypes", "decode_graph_backends"):
+        assert get_device_targets(found.requires) == get_device_targets(
+            spec.SPEC.requires
+        )
+        for field in ("tp_sizes", "dtypes", "decode_graph_backends"):
             assert getattr(found.requires, field) == getattr(spec.SPEC.requires, field)
         built = object.__new__(cls)
         model = SimpleNamespace(

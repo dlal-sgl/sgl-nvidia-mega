@@ -14,8 +14,8 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     launch_options,
+    make_requirements,
     provider_api_version,
 )
 from sgl_nvidia_mega.qwen3_5 import TEXT_CONFIG, runtime, topology
@@ -67,8 +67,8 @@ ARCHITECTURE = "Qwen3_5MoeForConditionalGeneration"
 # The SGLang megakernel contract this spec is written against.
 API_VERSION = provider_api_version()
 
-REQUIREMENTS = Requirements(
-    isas=frozenset({"sm_100", "sm_103"}),
+REQUIREMENTS = make_requirements(
+    device_targets=frozenset({"sm_100", "sm_103"}),
     # TP8 over the two 4-GPU trays of one NVL72 rack, TP4 on one tray
     tp_sizes=frozenset({1, 2, 4, 8}),
     dtypes=frozenset({"bfloat16"}),

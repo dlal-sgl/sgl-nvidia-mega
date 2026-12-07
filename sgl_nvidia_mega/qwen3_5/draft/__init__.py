@@ -28,8 +28,9 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
+    get_device_targets,
     launch_options,
+    make_requirements,
 )
 from sgl_nvidia_mega.qwen3_5 import spec as target
 
@@ -231,8 +232,8 @@ SPEC = MegakernelSpec(
     name="Qwen3.5 MTP draft",
     # the target's devices, TP size, dtype and decode graphs: the draft shares its GPUs
     **launch_options(
-        Requirements(
-            isas=target.REQUIREMENTS.isas,
+        make_requirements(
+            device_targets=get_device_targets(target.REQUIREMENTS),
             tp_sizes=target.REQUIREMENTS.tp_sizes,
             dtypes=target.REQUIREMENTS.dtypes,
             decode_graph_backends=target.REQUIREMENTS.decode_graph_backends,

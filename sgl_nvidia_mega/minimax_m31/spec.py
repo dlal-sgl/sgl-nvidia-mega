@@ -25,8 +25,8 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     launch_options,
+    make_requirements,
     provider_api_version,
 )
 from sgl_nvidia_mega.minimax_m31 import (
@@ -111,8 +111,8 @@ def serves_this_step() -> bool:
     return get_is_capture_mode() or parity()
 
 
-REQUIREMENTS = Requirements(
-    isas=frozenset({"sm_103"}),
+REQUIREMENTS = make_requirements(
+    device_targets=frozenset({"sm_103"}),
     tp_sizes=frozenset({TP}),
     # slot mega: MegaAttention's persistent grid, all of it resident (the MoE takes 144)
     resident_blocks=148 if "mega" in SLOTS else 0,

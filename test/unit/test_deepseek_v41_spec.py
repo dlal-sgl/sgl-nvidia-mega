@@ -12,7 +12,7 @@ import msgspec
 import pytest
 from sglang.srt.environ import envs
 
-from sgl_nvidia_mega._sglang_spec import load_spec
+from sgl_nvidia_mega._sglang_spec import get_device_targets, load_spec
 
 try:
     from sglang.srt.kernel_plugins.nvidia import binding as guards
@@ -265,7 +265,10 @@ def test_the_draft_spec_follows_the_target_spec():
     from sgl_nvidia_mega.deepseek_v41 import draft, runtime, spec
 
     assert draft.SPEC.api_version == spec.API_VERSION
-    for field in ("isas", "tp_sizes", "dtypes", "decode_graph_backends"):
+    assert get_device_targets(draft.SPEC.requires) == get_device_targets(
+        spec.SPEC.requires
+    )
+    for field in ("tp_sizes", "dtypes", "decode_graph_backends"):
         assert getattr(draft.SPEC.requires, field) == getattr(spec.SPEC.requires, field)
     # the draft forward's widest step with slot "draft", else SGLang's forward
     assert draft.SPEC.max_rows == (48 if "draft" in runtime.SLOTS else 0)

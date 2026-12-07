@@ -43,9 +43,10 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     Step,
+    get_device_targets,
     launch_options,
+    make_requirements,
 )
 from sgl_nvidia_mega.common import cute_cache
 from sgl_nvidia_mega.kimi_k31 import spec as target
@@ -822,8 +823,8 @@ SPEC = MegakernelSpec(
     name="kimi_k31_dflash2_draft_chain_nvidia",
     # the target's devices: the draft shares its GPUs; stage 1 is built for TP16 full decode graphs
     **launch_options(
-        Requirements(
-            isas=target.SPEC.requires.isas,
+        make_requirements(
+            device_targets=get_device_targets(target.SPEC.requires),
             tp_sizes=frozenset({16}),
             decode_graph_backends=frozenset({"full"}),
         ),

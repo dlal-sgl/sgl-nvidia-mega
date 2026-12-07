@@ -18,8 +18,8 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     launch_options,
+    make_requirements,
     provider_api_version,
 )
 from sgl_nvidia_mega.deepseek_v41 import HF_CONFIG
@@ -155,8 +155,8 @@ def engram_reasons(cfg) -> list[str]:
     ]
 
 
-REQUIREMENTS = Requirements(
-    isas=frozenset({"sm_103"}),
+REQUIREMENTS = make_requirements(
+    device_targets=frozenset({"sm_103"}),
     tp_sizes=frozenset(tp for tp, _ in TOPOLOGIES),
     resident_blocks=resident_blocks(),
     dtypes=frozenset({"bfloat16"}),

@@ -20,8 +20,8 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     launch_options,
+    make_requirements,
     provider_api_version,
 )
 from sgl_nvidia_mega.muse_spark import HF_CONFIG
@@ -67,19 +67,19 @@ def serves_this_step() -> bool:
 # This line serves GB300 (sm_103) only. The kernels come from the sm_107 (Rubin) line, where they were
 # measured; PORT-NOTES-sm103.md says what was changed and checked for sm_103 and which per-device tuning tables
 # still have no GB300 entry.
-ISAS = frozenset({"sm_103"})
+DEVICE_TARGETS = frozenset({"sm_103"})
 
 # The opt-in components (components.register_all installs them as SGLang hooks at plugin load, each behind its own
 # MUSE_VR_* switch) come in two sets, by the GPU architectures each is built for. muse_spark/components is the GB300 set;
 # Rubin runs it as well, next to the Rubin set, since its kernels come from the Rubin line. muse_spark/sm107 is the Rubin
 # set: the loader reads the device's architecture once and registers it only on the architectures listed for it here.
-COMPONENT_ISAS = {
+COMPONENT_DEVICE_TARGETS = {
     "components": frozenset({"sm_103", "sm_107"}),
     "sm107": frozenset({"sm_107"}),
 }
 
-REQUIREMENTS = Requirements(
-    isas=ISAS,
+REQUIREMENTS = make_requirements(
+    device_targets=DEVICE_TARGETS,
     tp_sizes=frozenset({4}),
     dtypes=frozenset({"bfloat16"}),
     decode_graph_backends=decode_graph_backends(),

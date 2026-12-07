@@ -10,14 +10,17 @@ from typing import TYPE_CHECKING, Any, cast
 from sglang.srt.runtime_context import get_model
 
 from sgl_nvidia_mega import _sglang_spec as _host_spec
-from sgl_nvidia_mega._sglang_spec import launch_options, provider_api_version
+from sgl_nvidia_mega._sglang_spec import (
+    launch_options,
+    make_requirements,
+    provider_api_version,
+)
 from sgl_nvidia_mega.kimi_k31.k3._host import (  # noqa: E402
     BuildContext,
     BuiltMegakernel,
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
     Step,
 )
 from sgl_nvidia_mega.kimi_k31.k3.shape_policy import resident_blocks
@@ -263,9 +266,9 @@ def _build(model: Any, hf_config: Any, context: BuildContext) -> _Built:
 SPEC = MegakernelSpec(
     name="Kimi K3 packed-MXFP4",
     **launch_options(
-        Requirements(
+        make_requirements(
             # sm_100: GB200/B200; the kernels JIT for the live arch (sm_100a), no kernel change
-            isas=frozenset({"sm_100", "sm_103"}),
+            device_targets=frozenset({"sm_100", "sm_103"}),
             tp_sizes=frozenset({8, 16}),
             resident_blocks=resident_blocks(),  # 152, or 148 with "sm148" in SGLANG_NVIDIA_MEGAKERNEL_SLOTS
             dtypes=frozenset({"bfloat16"}),

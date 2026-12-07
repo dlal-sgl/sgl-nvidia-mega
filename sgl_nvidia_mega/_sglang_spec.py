@@ -35,6 +35,19 @@ def __getattr__(name: str):
     return getattr(load_spec(), name)
 
 
+def make_requirements(*, device_targets: frozenset[str], **kwargs):
+    """Build requirements using the field name supported by the host."""
+    requirements = load_spec().Requirements
+    field = "device_targets" if hasattr(requirements, "device_targets") else "isas"
+    return requirements(**{field: device_targets}, **kwargs)
+
+
+def get_device_targets(requirements) -> frozenset[str]:
+    if hasattr(requirements, "device_targets"):
+        return requirements.device_targets
+    return requirements.isas
+
+
 def provider_api_version(legacy: int = 4) -> int:
     """Select the contract implemented by this release of the provider."""
     return 5 if hasattr(load_spec().Requirements, "ragged_verify_modes") else legacy

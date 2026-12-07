@@ -17,8 +17,9 @@ from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
-    Requirements,
+    get_device_targets,
     launch_options,
+    make_requirements,
 )
 from sgl_nvidia_mega.glm5_3 import HF_CONFIG, MODEL_TYPE
 from sgl_nvidia_mega.glm5_3 import spec as target
@@ -186,8 +187,8 @@ SPEC = MegakernelSpec(
     name="GLM-5.3 / GLM-5.2 NextN draft",
     # the target's device, TP size, dtype and decode graphs: the draft shares its GPUs
     **launch_options(
-        Requirements(
-            isas=target.SPEC.requires.isas,
+        make_requirements(
+            device_targets=get_device_targets(target.SPEC.requires),
             tp_sizes=target.SPEC.requires.tp_sizes,
             dtypes=target.SPEC.requires.dtypes,
             decode_graph_backends=target.SPEC.requires.decode_graph_backends,
