@@ -5,7 +5,7 @@ GLM-5.2 as well, whose architecture and pinned config values (``HF_CONFIG``) are
 GLM-5.3's.
 
 SGLang checks the requirements at argument resolution and the model at load
-(``sglang.kernels.plugin_kernels.nvidia``); an unsupported setup stops the server on every rank,
+(``sglang.kernels.plugin_kernels.megakernel.spec``); an unsupported setup stops the server on every rank,
 listing every reason. This module stays light: SGLang imports it in the launcher.
 
 Stated limits of this spec:

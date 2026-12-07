@@ -3,7 +3,7 @@
 """The Qwen3.5 megakernel's spec: the setups it serves and its build.
 
 SGLang checks the requirements at argument resolution and the model at load
-(``sglang.kernels.plugin_kernels.nvidia``); an unsupported setup stops the server on
+(``sglang.kernels.plugin_kernels.megakernel.spec``); an unsupported setup stops the server on
 every rank, listing every reason. This module stays light: SGLang imports it in the
 launcher.
 """

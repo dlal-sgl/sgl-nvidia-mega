@@ -50,8 +50,7 @@ def _files(pattern: str) -> list:
     """The files a ``SGLANG_READS`` key names: its first alternative that exists.
     A key like ``"new.py|old.py"`` tries the first path; if no file matches, tries
     the next, so files that moved between SGLang versions are named newest first.
-    The NVIDIA spec keeps its integration settings when it re-exports the shared
-    megakernel contract. Read both files on SGLang versions with that split.
+    Resolve NVIDIA spec declarations on both shared and legacy SGLang layouts.
     """
     for alternative in pattern.split("|"):
         files = sorted(ROOT.glob(alternative))

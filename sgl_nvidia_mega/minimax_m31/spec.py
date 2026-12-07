@@ -6,7 +6,7 @@ One spec serves DSpark verify steps of 1-16 requests (8 rows a request, 8-128 ro
 one server: slot mega at one request, SGLang's step code with the bitwise MoE slots
 moe_nofill and moe_swap at 2-16 (``plan``, ``runtime``). SGLang checks the
 requirements at argument resolution and the model at load
-(``sglang.kernels.plugin_kernels.nvidia``); an unsupported setup stops the server on
+(``sglang.kernels.plugin_kernels.megakernel.spec``); an unsupported setup stops the server on
 every rank, listing every reason. The checks of slot mega's kernels (their toolchain,
 the config fields they are built for, the context their page tables hold, the
 persistent grid's residency) apply while it is requested; so do those of the DSpark
