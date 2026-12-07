@@ -10,10 +10,10 @@ from typing import TYPE_CHECKING, Any, cast
 from sglang.srt.runtime_context import get_model
 
 from sgl_nvidia_mega import _sglang_spec as _host_spec
+from sgl_nvidia_mega._sglang_spec import launch_options, provider_api_version
 from sgl_nvidia_mega.kimi_k31.k3._host import (  # noqa: E402
     BuildContext,
     BuiltMegakernel,
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
@@ -32,7 +32,7 @@ WIDTHS = (1, 2, 3, 4, 5, 6, 7, 8, 16, 32, 64)
 # (it defines VerifyPenaltiesView) gets 3, one with API 2 (it defines ENTRIES) gets 2,
 # an older one 1.
 REQUIRED_MEGAKERNEL_API_VERSION = (
-    4
+    provider_api_version()
     if hasattr(_host_spec, "VerifyLogitBiasView")
     or (
         hasattr(_host_spec, "SpeculativeRuntimeHooks")
@@ -50,8 +50,6 @@ SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
         "BuildContext",
         "BuiltMegakernel",
-        "Feature",
-        "MULTI_NODE_TP",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -264,27 +262,29 @@ def _build(model: Any, hf_config: Any, context: BuildContext) -> _Built:
 
 SPEC = MegakernelSpec(
     name="Kimi K3 packed-MXFP4",
-    requires=Requirements(
-        # sm_100: GB200/B200; the kernels JIT for the live arch (sm_100a), no kernel change
-        isas=frozenset({"sm_100", "sm_103"}),
-        tp_sizes=frozenset({8, 16}),
-        resident_blocks=resident_blocks(),  # 152, or 148 with "sm148" in SGLANG_NVIDIA_MEGAKERNEL_SLOTS
-        dtypes=frozenset({"bfloat16"}),
-        decode_graph_backends=frozenset({"full"}),
-        server_args={
-            "kv_cache_dtype": frozenset({"fp8_e4m3"}),
-            "moe_runner_backend": frozenset({"flashinfer_mxfp4"}),
-            "flashinfer_mxfp4_moe_precision": frozenset({"default"}),
-            "prefill_attention_backend": frozenset({"trtllm_mla"}),
-            "decode_attention_backend": frozenset({"trtllm_mla"}),
-            "page_size": frozenset({64}),
-            "dp_size": frozenset({1}),
-            "enable_unified_memory": frozenset({False}),
-            "enable_page_major_kv_layout": frozenset({False}),
-        },
-        hf_config={"language_only": True, "encoder_only": False},
+    **launch_options(
+        Requirements(
+            # sm_100: GB200/B200; the kernels JIT for the live arch (sm_100a), no kernel change
+            isas=frozenset({"sm_100", "sm_103"}),
+            tp_sizes=frozenset({8, 16}),
+            resident_blocks=resident_blocks(),  # 152, or 148 with "sm148" in SGLANG_NVIDIA_MEGAKERNEL_SLOTS
+            dtypes=frozenset({"bfloat16"}),
+            decode_graph_backends=frozenset({"full"}),
+            server_args={
+                "kv_cache_dtype": frozenset({"fp8_e4m3"}),
+                "moe_runner_backend": frozenset({"flashinfer_mxfp4"}),
+                "flashinfer_mxfp4_moe_precision": frozenset({"default"}),
+                "prefill_attention_backend": frozenset({"trtllm_mla"}),
+                "decode_attention_backend": frozenset({"trtllm_mla"}),
+                "page_size": frozenset({64}),
+                "dp_size": frozenset({1}),
+                "enable_unified_memory": frozenset({False}),
+                "enable_page_major_kv_layout": frozenset({False}),
+            },
+            hf_config={"language_only": True, "encoder_only": False},
+        ),
+        "nnodes",
     ),
-    features=frozenset({Feature.MULTI_NODE_TP}),
     numerics=Numerics(
         kind=NumericsKind.TOLERANCE,
         tolerances={"forward.selected_logprobs.max_abs": 0.5},

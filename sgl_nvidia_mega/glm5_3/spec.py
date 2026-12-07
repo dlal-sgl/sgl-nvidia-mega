@@ -38,11 +38,12 @@ import importlib.util
 import logging
 
 from sgl_nvidia_mega._sglang_spec import (
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
     Requirements,
+    launch_options,
+    provider_api_version,
 )
 from sgl_nvidia_mega.glm5_3 import HF_CONFIG, MODEL_TYPE, ll
 from sgl_nvidia_mega.glm5_3.plan import MAX_ROWS
@@ -57,11 +58,6 @@ logger = logging.getLogger(__name__)
 # The SGLang names this module reads (test/unit/test_contract.py pins them)
 SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
-        "Feature",
-        "SPECULATIVE_DECODING",
-        "MULTI_NODE_TP",
-        "KV_OFFLOAD",
-        "PD_DISAGGREGATION",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -134,7 +130,7 @@ SGLANG_READS = {
 
 ARCHITECTURE = "GlmMoeDsaForCausalLM"
 # the SGLang megakernel contract this spec is written against
-API_VERSION = 4
+API_VERSION = provider_api_version()
 
 # The co-resident cooperative grid the served kernels need at one CTA per SM: the
 # 9-16-row MoE fold hop (sm103/hop/moe_fold.py, MoeFoldArBsum) launches rows x CLUSTER
@@ -576,19 +572,15 @@ def _build(model, hf_config, ctx):
 
 SPEC = MegakernelSpec(
     name="GLM-5.3 / GLM-5.2",
-    requires=REQUIREMENTS,
-    features=frozenset(
-        {
-            # MTP verify steps
-            Feature.SPECULATIVE_DECODING,
-            # TP8 spans the two 4-GPU trays of one NVL72 rack (GB300, Rubin); TP16
-            # (glm5_3/sm107) four Rubin trays
-            Feature.MULTI_NODE_TP,
-            # HiCache: the covered steps read only the running requests' device KV pages
-            Feature.KV_OFFLOAD,
-            # the TP4 and TP8 decode roles of a PD-disaggregated deployment (pd_reasons)
-            Feature.PD_DISAGGREGATION,
-        }
+    **launch_options(
+        REQUIREMENTS,
+        "speculative_algorithm",
+        "nnodes",
+        "enable_hierarchical_cache",
+        "disaggregation_decode_enable_offload_kvcache",
+        "enable_lmcache",
+        "enable_flexkv",
+        "disaggregation_mode",
     ),
     numerics=NUMERICS,
     # the widest verify step of any accepted profile: whole requests up to 16 verify

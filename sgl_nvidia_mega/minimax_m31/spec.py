@@ -21,14 +21,14 @@ import importlib.util
 import os
 from pathlib import Path
 
-from sglang.kernels.plugin_kernels.nvidia.spec import (
-    Feature,
+from sgl_nvidia_mega._sglang_spec import (
     MegakernelSpec,
     Numerics,
     NumericsKind,
     Requirements,
+    launch_options,
+    provider_api_version,
 )
-
 from sgl_nvidia_mega.minimax_m31 import (
     HF_CONFIG,
     MAX_CONTEXT,
@@ -50,8 +50,6 @@ from sgl_nvidia_mega.minimax_m31.runtime import (
 # The SGLang names this module reads (test/unit/test_contract.py pins them)
 SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py": (
-        "Feature",
-        "SPECULATIVE_DECODING",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -87,7 +85,7 @@ SGLANG_READS = {
 }
 
 # the SGLang megakernel contract this spec is written against
-API_VERSION = 4
+API_VERSION = provider_api_version()
 # MXFP8 GEMM backends that keep each linear's checkpoint-layout weight (flashinfer_trtllm
 # shuffles it in place)
 MXFP8_GEMM_BACKENDS = frozenset(
@@ -405,8 +403,10 @@ def _build(model, hf_config, ctx):
 
 SPEC = MegakernelSpec(
     name="MiniMax-M3.1",
-    requires=REQUIREMENTS,
-    features=frozenset({Feature.SPECULATIVE_DECODING}),
+    **launch_options(
+        REQUIREMENTS,
+        "speculative_algorithm",
+    ),
     numerics=NUMERICS,
     max_rows=MAX_ROWS,
     build=_build,

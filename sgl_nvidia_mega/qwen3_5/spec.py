@@ -11,11 +11,12 @@ launcher.
 from __future__ import annotations
 
 from sgl_nvidia_mega._sglang_spec import (
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
     Requirements,
+    launch_options,
+    provider_api_version,
 )
 from sgl_nvidia_mega.qwen3_5 import TEXT_CONFIG, runtime, topology
 from sgl_nvidia_mega.qwen3_5.plan import MAX_ROWS
@@ -23,12 +24,6 @@ from sgl_nvidia_mega.qwen3_5.plan import MAX_ROWS
 # The SGLang names this module reads (test/unit/test_contract.py pins them)
 SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
-        "Feature",
-        "SPECULATIVE_DECODING",
-        "MULTI_NODE_TP",
-        "DP_ATTENTION",
-        "KV_OFFLOAD",
-        "PD_DISAGGREGATION",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -70,7 +65,7 @@ SGLANG_READS = {
 
 ARCHITECTURE = "Qwen3_5MoeForConditionalGeneration"
 # The SGLang megakernel contract this spec is written against.
-API_VERSION = 4
+API_VERSION = provider_api_version()
 
 REQUIREMENTS = Requirements(
     isas=frozenset({"sm_100", "sm_103"}),
@@ -305,21 +300,18 @@ def _build(model, hf_config, ctx):
 
 SPEC = MegakernelSpec(
     name="Qwen3.5",
-    requires=REQUIREMENTS,
-    features=frozenset(
-        {
-            Feature.SPECULATIVE_DECODING,
-            Feature.PIPELINE_PARALLEL,
-            # TP8 spans the two 4-GPU trays of one NVL72 rack
-            Feature.MULTI_NODE_TP,
-            # HiCache: covered steps read only running requests' pages
-            Feature.KV_OFFLOAD,
-            # TEP (MoE TP x EP): the slots in runtime.EP_STOCK_SLOTS stay off
-            Feature.EXPERT_PARALLEL,
-            Feature.DP_ATTENTION,
-            # The decode side of PD; pd_reasons refuses the prefill side.
-            Feature.PD_DISAGGREGATION,
-        }
+    **launch_options(
+        REQUIREMENTS,
+        "speculative_algorithm",
+        "pp_size",
+        "nnodes",
+        "enable_hierarchical_cache",
+        "disaggregation_decode_enable_offload_kvcache",
+        "enable_lmcache",
+        "enable_flexkv",
+        "ep_size",
+        "attn_dp_size",
+        "disaggregation_mode",
     ),
     numerics=NUMERICS,
     max_rows=MAX_ROWS,

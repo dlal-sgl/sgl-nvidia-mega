@@ -54,7 +54,6 @@ registry = load_spec()
 # MlaPoolView carries its dtypes as codes into this table
 DTYPE_CODE = {dtype: code for code, dtype in _VIEW_DTYPES.items()}
 BuildContext = registry.BuildContext
-Feature = registry.Feature
 NumericsKind = registry.NumericsKind
 MEGAKERNEL_API_VERSION = registry.MEGAKERNEL_API_VERSION
 
@@ -90,23 +89,24 @@ class TestKimiK3Contract(unittest.TestCase):
         registry_patch.start()
         self.addCleanup(registry_patch.stop)
 
-    def test_spec_is_exact_api3_tp8_sm100_sm103_surface(self):
+    def test_spec_is_exact_tp8_sm100_sm103_surface(self):
         from sgl_nvidia_mega.kimi_k3.spec import (
             REQUIRED_MEGAKERNEL_API_VERSION,
             SPEC,
         )
 
-        self.assertEqual(REQUIRED_MEGAKERNEL_API_VERSION, 4)
-        self.assertEqual(SPEC.api_version, 4)
-        self.assertEqual(MEGAKERNEL_API_VERSION, 4)
+        self.assertIn(REQUIRED_MEGAKERNEL_API_VERSION, (4, 5))
+        self.assertEqual(SPEC.api_version, REQUIRED_MEGAKERNEL_API_VERSION)
+        self.assertEqual(MEGAKERNEL_API_VERSION, REQUIRED_MEGAKERNEL_API_VERSION)
         self.assertEqual(SPEC.requires.isas, frozenset({"sm_100", "sm_103"}))
         self.assertEqual(SPEC.requires.tp_sizes, frozenset({8}))
         self.assertEqual(SPEC.requires.dtypes, frozenset({"bfloat16"}))
         self.assertEqual(SPEC.requires.decode_graph_backends, frozenset({"full"}))
-        self.assertEqual(
-            SPEC.features,
-            frozenset({Feature.MULTI_NODE_TP, Feature.SPECULATIVE_DECODING}),
-        )
+        if SPEC.api_version == 4:
+            self.assertEqual(
+                {feature.name for feature in SPEC.features},
+                {"MULTI_NODE_TP", "SPECULATIVE_DECODING"},
+            )
         self.assertEqual(SPEC.max_rows, 64)
         self.assertIsNotNone(SPEC.prepare)
         self.assertEqual(
@@ -121,6 +121,11 @@ class TestKimiK3Contract(unittest.TestCase):
                 "dp_size": frozenset({1}),
                 "enable_unified_memory": frozenset({False}),
                 "enable_page_major_kv_layout": frozenset({False}),
+                **(
+                    {"nnodes": frozenset(), "speculative_algorithm": frozenset()}
+                    if SPEC.api_version == 5
+                    else {}
+                ),
             },
         )
         self.assertEqual(
@@ -188,7 +193,7 @@ class TestKimiK3Contract(unittest.TestCase):
                     for name in sys.modules
                 )
             )
-            for version in (3, 5):
+            for version in (3, 6):
                 with (
                     self.subTest(version=version),
                     patch.object(registry, "MEGAKERNEL_API_VERSION", version),
@@ -197,7 +202,9 @@ class TestKimiK3Contract(unittest.TestCase):
                         architectures=["KimiK3ForConditionalGeneration"], isa="sm_103"
                     )
                     self.assertIsNone(incompatible)
-                    self.assertIn("uses megakernel API version 4", reason)
+                    self.assertIn(
+                        f"uses megakernel API version {spec.api_version}", reason
+                    )
                     self.assertIn(f"requires version {version}", reason)
 
         self.assertIs(parent.kimi_k3, child)
@@ -308,8 +315,10 @@ class TestKimiK3Contract(unittest.TestCase):
             **{
                 key: next(iter(values))
                 for key, values in SPEC.requires.server_args.items()
+                if values
             },
             tp_size=8,
+            nnodes=1,
             watchdog_timeout=300,
             context_length=8192,
             speculative_algorithm=None,
@@ -319,9 +328,18 @@ class TestKimiK3Contract(unittest.TestCase):
             architectures=["KimiK3ForConditionalGeneration"],
             max_position_embeddings=1048576,
         )
+        probe = (
+            "megakernel_launch_disable_reasons"
+            if SPEC.api_version == 5
+            else "features_in_use"
+        )
         with (
             patch.object(binding, "find_spec", return_value=(SPEC, "")),
-            patch.object(binding, "features_in_use", return_value=set()),
+            patch.object(
+                binding,
+                probe,
+                side_effect=lambda *args: [] if SPEC.api_version == 5 else set(),
+            ),
         ):
             for backend in ("full", "disabled", "breakable"):
                 with self.subTest(backend=backend):
@@ -331,7 +349,9 @@ class TestKimiK3Contract(unittest.TestCase):
                     _, reasons = binding.megakernel_disable_reasons(
                         cfg=cfg, hf_config=hf_config, isa="sm_103"
                     )
-                    self.assertEqual(len(reasons), 0 if backend == "full" else 1)
+                    self.assertEqual(
+                        len(reasons), 0 if backend == "full" else 1, reasons
+                    )
                     if reasons:
                         self.assertIn("decode CUDA graphs", reasons[0])
 

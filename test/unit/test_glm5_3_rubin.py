@@ -17,7 +17,10 @@ def test_the_specs_admit_sm103_and_sm107(which):
 
 @pytest.mark.parametrize("which", [spec, draft])
 def test_the_specs_serve_tp8_across_two_trays(which):
-    assert spec.Feature.MULTI_NODE_TP in which.SPEC.features
+    if which.SPEC.api_version == 5:
+        assert "nnodes" in which.SPEC.requires.server_args
+    else:
+        assert "MULTI_NODE_TP" in {feature.name for feature in which.SPEC.features}
 
 
 def test_the_ar_fusion_is_required_by_default(monkeypatch):

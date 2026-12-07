@@ -12,7 +12,7 @@ import msgspec
 import pytest
 from sglang.srt.environ import envs
 
-from sgl_nvidia_mega._sglang_spec import Feature, load_spec
+from sgl_nvidia_mega._sglang_spec import load_spec
 
 try:
     from sglang.srt.kernel_plugins.nvidia import binding as guards
@@ -142,11 +142,19 @@ TP8_EP2 = dict(
 
 def test_tp8_with_ep2_over_two_trays_is_accepted():
     assert _refusal(**TP8_EP2) == ""
-    assert {Feature.MULTI_NODE_TP, Feature.EXPERT_PARALLEL} <= spec.SPEC.features
+    if spec.SPEC.api_version == 5:
+        assert {"nnodes", "ep_size"} <= spec.SPEC.requires.server_args.keys()
+    else:
+        assert {"MULTI_NODE_TP", "EXPERT_PARALLEL"} <= {
+            feature.name for feature in spec.SPEC.features
+        }
 
 
 def test_pd_disaggregation_is_accepted():
-    assert Feature.PD_DISAGGREGATION in spec.SPEC.features
+    if spec.SPEC.api_version == 5:
+        assert "disaggregation_mode" in spec.SPEC.requires.server_args
+    else:
+        assert "PD_DISAGGREGATION" in {feature.name for feature in spec.SPEC.features}
     assert _refusal(disaggregation_mode="decode") == ""
     assert _refusal(disaggregation_mode="decode", **TP8_EP2) == ""
 
@@ -163,7 +171,10 @@ def test_pd_disaggregation_is_accepted():
             dict(nnodes=2, node_rank=0, dist_init_addr="127.0.0.1:5000"),
             "TP4 serves one tray",
         ),
-        (dict(TP8_EP2, enable_eplb=True), "EPLB"),
+        (
+            dict(TP8_EP2, enable_eplb=True),
+            ("enable_eplb" if load_spec().MEGAKERNEL_API_VERSION == 5 else "EPLB"),
+        ),
     ],
 )
 def test_every_other_topology_is_refused_with_its_reason(kw, want):

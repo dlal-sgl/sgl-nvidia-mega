@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 """The MiniMax-M3.1 specs through SGLang's registry and startup checks on CPU, as the
-plugin registers them: both load under megakernel API v3 and their built objects offer
+plugin registers them: both load through the shared contract and their built objects offer
 SGLang no optional entry; the documented setup passes, and every other setup is
 refused at argument resolution with each reason named."""
 
@@ -11,15 +11,17 @@ from unittest.mock import patch
 
 import pytest
 import torch
-from sglang.kernels.plugin_kernels.nvidia import spec as registry
 from sglang.srt.environ import envs
 from sglang.srt.kernel_plugins.nvidia import binding as guards
 from sglang.srt.model_executor.cuda_graph_config import default_cuda_graph_config
 from sglang.srt.server_args import ServerArgs
 
 from sgl_nvidia_mega import plugin
+from sgl_nvidia_mega._sglang_spec import load_spec
 from sgl_nvidia_mega.minimax_m31 import HF_CONFIG, SPARSE_CONFIG, draft, spec
 from sgl_nvidia_mega.minimax_m31.sm103 import nvcc
+
+registry = load_spec()
 
 # the documented launch (README.md)
 DOCUMENTED = dict(
@@ -96,7 +98,8 @@ def test_both_specs_load_through_the_registry_and_offer_no_optional_entry():
     from sgl_nvidia_mega.minimax_m31.draft_step import DraftStep
     from sgl_nvidia_mega.minimax_m31.runtime.executor import MegakernelDecode
 
-    assert spec.SPEC.api_version == registry.MEGAKERNEL_API_VERSION == 4
+    assert spec.SPEC.api_version == registry.MEGAKERNEL_API_VERSION
+    assert spec.SPEC.api_version in (4, 5)
     assert spec.SPEC.max_rows == 128  # 8 verify rows a request, 16 requests
     assert spec.SPEC.requires.server_args["speculative_num_draft_tokens"] == {8}
     for architecture, want, cls in (

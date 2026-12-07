@@ -12,11 +12,11 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from sgl_nvidia_mega._sglang_spec import (
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
     Requirements,
+    launch_options,
 )
 from sgl_nvidia_mega.deepseek_v41 import spec as target
 
@@ -24,7 +24,6 @@ from sgl_nvidia_mega.deepseek_v41 import spec as target
 # test/unit/test_contract.py pins them.
 SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
-        "Feature",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -134,13 +133,15 @@ def _max_rows() -> int:
 SPEC = MegakernelSpec(
     name="deepseek_v41_dspark_draft_nvidia",
     # the target's device, TP size, dtype and decode graphs: the draft shares its GPUs
-    requires=Requirements(
-        isas=target.SPEC.requires.isas,
-        tp_sizes=target.SPEC.requires.tp_sizes,
-        dtypes=target.SPEC.requires.dtypes,
-        decode_graph_backends=target.SPEC.requires.decode_graph_backends,
+    **launch_options(
+        Requirements(
+            isas=target.SPEC.requires.isas,
+            tp_sizes=target.SPEC.requires.tp_sizes,
+            dtypes=target.SPEC.requires.dtypes,
+            decode_graph_backends=target.SPEC.requires.decode_graph_backends,
+        ),
+        "speculative_algorithm",
     ),
-    features=frozenset({Feature.SPECULATIVE_DECODING}),
     numerics=NUMERICS,
     # SGLang's draft forward unless slot "draft" covers it
     max_rows=_max_rows(),

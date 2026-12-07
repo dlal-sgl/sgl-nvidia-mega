@@ -17,11 +17,12 @@ from __future__ import annotations
 import os
 
 from sgl_nvidia_mega._sglang_spec import (
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
     Requirements,
+    launch_options,
+    provider_api_version,
 )
 from sgl_nvidia_mega.muse_spark import HF_CONFIG
 from sgl_nvidia_mega.muse_spark.plan import MAX_ROWS
@@ -29,7 +30,6 @@ from sgl_nvidia_mega.muse_spark.plan import MAX_ROWS
 # The SGLang names this module reads (test/unit/test_contract.py pins them against the supported SGLang)
 SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
-        "Feature",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -40,7 +40,7 @@ SGLANG_READS = {
 
 
 # the SGLang megakernel contract this spec is written against
-API_VERSION = 4
+API_VERSION = provider_api_version()
 
 EAGER_TEST_SWITCHES = ("SGLANG_NVIDIA_MEGAKERNEL_PARITY",)
 
@@ -144,8 +144,10 @@ def _build(model, hf_config, ctx):
 
 SPEC = MegakernelSpec(
     name="Muse Spark Open",
-    requires=REQUIREMENTS,
-    features=frozenset({Feature.SPECULATIVE_DECODING}),
+    **launch_options(
+        REQUIREMENTS,
+        "speculative_algorithm",
+    ),
     numerics=NUMERICS,
     max_rows=MAX_ROWS,
     build=_build,

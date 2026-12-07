@@ -15,11 +15,12 @@ import os
 from pathlib import Path
 
 from sgl_nvidia_mega._sglang_spec import (
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
     Requirements,
+    launch_options,
+    provider_api_version,
 )
 from sgl_nvidia_mega.deepseek_v41 import HF_CONFIG
 from sgl_nvidia_mega.deepseek_v41.plan import max_rows
@@ -28,10 +29,6 @@ from sgl_nvidia_mega.deepseek_v41.runtime import SLOTS
 # The SGLang names this module reads (test/unit/test_contract.py pins them)
 SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
-        "Feature",
-        "SPECULATIVE_DECODING",
-        "MULTI_NODE_TP",
-        "EXPERT_PARALLEL",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -65,7 +62,7 @@ SGLANG_READS = {
 
 ARCHITECTURE = "DeepseekV4ForCausalLM"
 # the SGLang megakernel contract this spec is written against
-API_VERSION = 4
+API_VERSION = provider_api_version()
 # The FlashInfer low-latency GEMM file the wo_b publish epilogue subclasses, by the
 # sha256 of its source. FlashInfer 0.7.0-0.7.2 share one file; 0.7.3 only adds
 # tactic-enumeration caching, leaving the kernel class (including epilog_warp)
@@ -353,16 +350,14 @@ def _build(model, hf_config, ctx):
 
 SPEC = MegakernelSpec(
     name="DeepSeek-V4.1",
-    requires=REQUIREMENTS,
-    # TP8 spans two trays; its MoE runs TP4 x EP2 (topology_reasons admits only that)
-    features=frozenset(
-        {
-            Feature.SPECULATIVE_DECODING,
-            Feature.MULTI_NODE_TP,
-            Feature.EXPERT_PARALLEL,
-            Feature.PD_DISAGGREGATION,
-        }
+    **launch_options(
+        REQUIREMENTS,
+        "speculative_algorithm",
+        "nnodes",
+        "ep_size",
+        "disaggregation_mode",
     ),
+    # TP8 spans two trays; its MoE runs TP4 x EP2 (topology_reasons admits only that)
     numerics=NUMERICS,
     # the two-shot slot alone covers the widths past the routed-expert pair
     max_rows=max_rows("two_shot" in SLOTS),

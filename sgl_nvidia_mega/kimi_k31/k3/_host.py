@@ -5,7 +5,6 @@
 from sgl_nvidia_mega._sglang_spec import (
     BuildContext,
     BuiltMegakernel,
-    Feature,
     MegakernelSpec,
     Numerics,
     NumericsKind,
@@ -31,7 +30,6 @@ SGLANG_READS = {
     "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
         "BuildContext",
         "BuiltMegakernel",
-        "Feature",
         "MegakernelSpec",
         "Numerics",
         "NumericsKind",
@@ -48,7 +46,6 @@ SGLANG_READS = {
 __all__ = [
     "BuildContext",
     "BuiltMegakernel",
-    "Feature",
     "HybridPoolView",
     "HybridStepView",
     "MegakernelSpec",
