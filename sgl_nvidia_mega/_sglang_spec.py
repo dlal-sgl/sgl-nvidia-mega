@@ -67,6 +67,11 @@ _LEGACY_FEATURE_ARGS = {
     ],
     "DP_ATTENTION": ["attn_dp_size"],
     "CONTEXT_PARALLEL": ["attn_cp_size", "dcp_size", "enable_prefill_cp"],
+    "MEMORY_RELEASE": ["enable_memory_saver", "enable_weights_cpu_backup"],
+    "DETERMINISTIC_INFERENCE": [
+        "enable_deterministic_inference",
+        "rl_on_policy_target",
+    ],
 }
 
 
