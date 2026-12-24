@@ -11,10 +11,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 KIMI = Path(__file__).resolve().parents[2] / "sgl_nvidia_mega/kimi_k3"
-BINDING = "sglang.srt.kernel_plugins.nvidia.binding"
+BINDING = "sglang.srt.kernel_plugins.megakernel.binding"
 ABSENT_NAMESPACES = (
     "sglang.srt.kernel_plugins",
-    "sglang.srt.kernel_plugins.nvidia",
+    "sglang.srt.kernel_plugins.megakernel",
     BINDING,
 )
 
@@ -27,7 +27,8 @@ def _guards():
             if (
                 isinstance(node, ast.Try)
                 and isinstance(node.body[0], ast.ImportFrom)
-                and node.body[0].module == BINDING
+                and node.body[0].module
+                in (BINDING, "sglang.srt.kernel_plugins.megakernel.views")
             ):
                 guards.append((filename, node))
     return guards
@@ -48,7 +49,7 @@ def _execute(guard, *, new_error=None, old_error=None, missing_symbol=False):
             if new_error is not None:
                 raise new_error
             return new
-        if name == "sglang.srt.megakernels.binding":
+        if name == "sglang.srt.kernel_plugins.nvidia.binding":
             if old_error is not None:
                 raise old_error
             return old
@@ -75,7 +76,7 @@ class TestKimiK3ImportCompatibility(unittest.TestCase):
 
     def test_each_absent_new_namespace_uses_old_types(self):
         for filename, guard in _guards():
-            for absent in ABSENT_NAMESPACES:
+            for absent in (*ABSENT_NAMESPACES[:-1], guard.body[0].module):
                 with self.subTest(file=filename, absent=absent):
                     run, namespace, _, old, calls = _execute(
                         guard, new_error=ModuleNotFoundError(name=absent)

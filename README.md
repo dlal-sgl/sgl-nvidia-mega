@@ -15,6 +15,18 @@ with it; every other step runs SGLang's own code, and every rank logs
 > **Experimental:** the kernels, the models and setups they cover, and the switch
 > may change.
 
+## SGLang binding
+
+SGLang selects the binding through the active platform. On CUDA,
+`sgl_nvidia_mega.binding.NvidiaBinding` supplies GPU target detection,
+SM residency checks, memory reporting and capture state. SGLang owns the
+model views, host adapters, TP coordination and forward dispatch.
+
+API v6 uses this shared binding. This release also supports API v5 on SGLang main
+before [sglang#53207](https://github.com/sgl-project/sglang/pull/53207).
+The older host provides its own binding. Upgrade this package before
+switching SGLang to the shared binding.
+
 ## Supported models
 
 | Model | GPU | Tensor parallel | Covered steps | Details |
@@ -25,7 +37,7 @@ with it; every other step runs SGLang's own code, and every rank logs
 | Kimi K3 (MXFP4) | GB300; B300, B200, GB200 | 8 | Decode and fixed-width verify | [kimi_k3](docs/models/kimi_k3.md) |
 | Kimi K3.1 (MXFP4) | GB300; B300, B200, GB200 | 8; 16 | DFlash target verify and DFlash2 draft | [kimi_k31](docs/models/kimi_k31.md) |
 | Qwen3.8-Flash-Next (NVFP4) | Rubin | 1; 4 with every op on SGLang's module | Target verify, decode and MTP draft-extend; prefill and extend | [qwen3_8](docs/models/qwen3_8.md) |
-| Muse Spark | GB300 | 4; 8 (one request, `verify_mk`) | DFlash target verify | [muse_spark](sgl_nvidia_mega/muse_spark/PORT-NOTES-sm103.md) |
+| Muse Spark | GB300 | 4; 8 (one request, `MUSE_VR_VERIFY_MK=1` plus `--enable-megakernel`) | DFlash target verify | [muse_spark](sgl_nvidia_mega/muse_spark/PORT-NOTES-sm103.md) |
 | MiniMax-M3.1-Flash (NVFP4) | GB300, Rubin | 4 | DSpark target verify at 1 to 16 requests and the draft's Markov proposal | [minimax_m31](docs/models/minimax_m31.md) |
 | ERNIE 5.5 Flash (MXFP4) | SM103; SM100 | 4 | Captured decode and DSpark/MTP verify up to 16 rows | [ernie55](docs/models/ernie55.md) |
 
@@ -38,7 +50,7 @@ default, behind its own switches); see [docs/spec_step.md](docs/spec_step.md).
 ## Installation
 
 Use SGLang's CUDA 13 image, which provides SGLang, FlashInfer, CuTe DSL and the
-CUDA Python bindings. This package requires the shared API v5 registry in
+CUDA Python bindings. This package supports the API v5 and v6 registries in
 `sglang.kernels.plugin_kernels.megakernel.spec`. The NVIDIA-specific spec
 and requirements live in [common/spec.py](sgl_nvidia_mega/common/spec.py).
 Some models need additional SGLang bindings listed on their pages.

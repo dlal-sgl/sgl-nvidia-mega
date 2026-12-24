@@ -10,15 +10,15 @@ from typing import Any
 import torch
 
 try:
-    from sglang.srt.kernel_plugins.nvidia.binding import HybridStepView
+    from sglang.srt.kernel_plugins.megakernel.views import HybridStepView
 except ModuleNotFoundError as error:  # SGLang before sgl-project/sglang#45389
     if error.name not in (
         "sglang.srt.kernel_plugins",
-        "sglang.srt.kernel_plugins.nvidia",
-        "sglang.srt.kernel_plugins.nvidia.binding",
+        "sglang.srt.kernel_plugins.megakernel",
+        "sglang.srt.kernel_plugins.megakernel.views",
     ):
         raise
-    from sglang.srt.megakernels.binding import HybridStepView
+    from sglang.srt.kernel_plugins.nvidia.binding import HybridStepView
 
 from .shape_policy import VERIFY_QUERIES, token_widths
 

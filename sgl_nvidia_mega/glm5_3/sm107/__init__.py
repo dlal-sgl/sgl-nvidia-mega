@@ -72,7 +72,6 @@ SGLANG_READS = {
     ),
     "srt/runtime_context.py": ("get_server_args",),
     "srt/arg_groups/fields/*.py": ("model_path", "speculative_draft_model_path"),
-    "srt/kernel_plugins/nvidia/binding.py": ("get_device_target",),
     "kernels/plugin_kernels/megakernel/spec.py": ("Step",),
 }
 
@@ -100,7 +99,13 @@ def config_reasons(cfg, hf_config) -> list[str]:
     from sgl_nvidia_mega.glm5_3.spec import pinned_reasons
 
     reasons = []
-    target = host_module().get_device_target()
+    binding = host_module()
+    if hasattr(binding, "ForwardBinding"):
+        from sgl_nvidia_mega.binding import BINDING
+
+        target = BINDING.get_device_target(None)
+    else:
+        target = binding.get_device_target()
     if target != ISA:
         reasons.append(f"TP{TP_SIZE} runs on {ISA} (Rubin) only, not {target}")
     reasons += pinned_reasons(cfg, SERVER_ARGS, ENV)

@@ -1,14 +1,23 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Resolve the SGLang v5 host lazily so registration stays independent of model execution."""
+"""SGLang main has the API v5 registry but predates the shared binding in #53207."""
 
 from importlib import import_module
 
-BINDING_MODULE = "sglang.srt.kernel_plugins.nvidia.binding"
-RESOLUTION_STEP = "handle_nvidia_megakernel"
+from sgl_nvidia_mega.common.spec import API_VERSION
+
+SHARED_BINDING = API_VERSION == 6
+BINDING_MODULE = (
+    "sglang.srt.kernel_plugins.megakernel.binding"
+    if SHARED_BINDING
+    else "sglang.srt.kernel_plugins.nvidia.binding"
+)
+RESOLUTION_STEP = "resolve_megakernel" if SHARED_BINDING else "handle_nvidia_megakernel"
 
 
 def host_module(name="binding"):
-    """API v5 exposes runtime views and the binding in the same module."""
+    """Choose the installed layout without masking a missing dependency."""
+    if SHARED_BINDING and name == "views":
+        return import_module("sglang.srt.kernel_plugins.megakernel.views")
     return import_module(BINDING_MODULE)
 
 

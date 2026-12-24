@@ -136,6 +136,12 @@ def _reasons(megakernel_spec, config: dict) -> list[str]:
         )
         for name, value in megakernel_spec.requires.env.items():
             stack.enter_context(getattr(envs, name).override(value))
+        if hasattr(sglang_runtime, "ForwardBinding"):
+            from sgl_nvidia_mega.binding import BINDING
+
+            return BINDING.requirement_reasons(
+                spec=megakernel_spec, hf_config=SimpleNamespace(**config)
+            )
         return sglang_runtime._requirement_reasons(
             spec=megakernel_spec, hf_config=SimpleNamespace(**config)
         )

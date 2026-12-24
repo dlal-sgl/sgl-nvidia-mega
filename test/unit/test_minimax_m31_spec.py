@@ -94,7 +94,7 @@ needs_host = pytest.mark.skipif(
 
 
 def test_both_specs_load_through_the_registry_and_offer_no_optional_entry():
-    """Megakernel API v5: SGLang's registry resolves the target's and the draft's
+    """Megakernel API v5/v6: SGLang's registry resolves the target's and the draft's
     spec, and its binding reads the optional entries and graph variants of what they
     build as absent, which keeps SGLang's own draft loop and graph path. (Slot markov
     sets ``draft_sampler`` on the draft's built object at its build.)"""

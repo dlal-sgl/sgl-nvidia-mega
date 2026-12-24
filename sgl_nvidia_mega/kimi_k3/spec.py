@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the SGLang project
-"""Kimi K3 packed-MXFP4 megakernel spec for SM100/SM103, TP8 and API v5.
+"""Kimi K3 packed-MXFP4 megakernel spec for SM100/SM103, TP8 and API v5/v6.
 
 The bounded serving evidence below is for 152-SM GB300. B200/GB200 (SM100)
 and 148-SM B300 (SM103) are admitted with sm148, not TP8 serving-qualified.
@@ -46,15 +46,15 @@ from .shape_policy import (
 
 if TYPE_CHECKING:
     try:
-        from sglang.srt.kernel_plugins.nvidia.binding import PreparationView
+        from sglang.srt.kernel_plugins.megakernel.views import PreparationView
     except ModuleNotFoundError as error:
         if error.name not in (
             "sglang.srt.kernel_plugins",
-            "sglang.srt.kernel_plugins.nvidia",
-            "sglang.srt.kernel_plugins.nvidia.binding",
+            "sglang.srt.kernel_plugins.megakernel",
+            "sglang.srt.kernel_plugins.megakernel.views",
         ):
             raise
-        from sglang.srt.megakernels.binding import PreparationView
+        from sglang.srt.kernel_plugins.nvidia.binding import PreparationView
 
 WIDTHS = DECODE_WIDTHS
 
@@ -380,15 +380,15 @@ def build_with_capture_widths(
     dormant API neither fixes them nor expands registered width admission.
     """
     try:
-        from sglang.srt.kernel_plugins.nvidia.binding import megakernel_agree
+        from sglang.srt.kernel_plugins.megakernel.binding import megakernel_agree
     except ModuleNotFoundError as error:
         if error.name not in (
             "sglang.srt.kernel_plugins",
-            "sglang.srt.kernel_plugins.nvidia",
-            "sglang.srt.kernel_plugins.nvidia.binding",
+            "sglang.srt.kernel_plugins.megakernel",
+            "sglang.srt.kernel_plugins.megakernel.binding",
         ):
             raise
-        from sglang.srt.megakernels.binding import megakernel_agree
+        from sglang.srt.kernel_plugins.nvidia.binding import megakernel_agree
 
     enabled = capture_token_rows is not None
     widths = (

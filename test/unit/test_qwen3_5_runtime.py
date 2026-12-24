@@ -1909,7 +1909,11 @@ def test_prefill_keeps_stock_speculative_hooks_under_the_runtime_switch(monkeypa
     monkeypatch.setenv("SGLANG_ENABLE_NV_MEGA_RUNTIME_OPTIMIZATION", "1")
     monkeypatch.setattr(plugin_binding, "built_megakernel", lambda lm: built)
     defaults = object()
-    assert plugin_binding.bind_speculative_runtime_hooks(model, defaults) is defaults
+    options = {"enabled": True} if hasattr(plugin_binding, "ForwardBinding") else {}
+    assert (
+        plugin_binding.bind_speculative_runtime_hooks(model, defaults, **options)
+        is defaults
+    )
 
 
 def _gdn_prefill_state_case(monkeypatch, strided):

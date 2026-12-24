@@ -228,7 +228,13 @@ class TestErnie55Spec(unittest.TestCase):
                         decode=SimpleNamespace(backend="full")
                     ),
                 )
-                _, reasons = binding.megakernel_disable_reasons(
+                if hasattr(binding, "ForwardBinding"):
+                    from sgl_nvidia_mega.binding import BINDING
+
+                    admission = BINDING
+                else:
+                    admission = binding
+                _, reasons = admission.megakernel_disable_reasons(
                     cfg=cfg, hf_config=hf, isa="sm_103"
                 )
                 self.assertEqual(reasons, [])

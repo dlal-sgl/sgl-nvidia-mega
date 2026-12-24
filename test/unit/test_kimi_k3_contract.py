@@ -158,7 +158,7 @@ class TestKimiK3Contract(unittest.TestCase):
                     for name in sys.modules
                 )
             )
-            for version in (3, 4, 6):
+            for version in (3, 4, 7):
                 with (
                     self.subTest(version=version),
                     patch.object(registry, "MEGAKERNEL_API_VERSION", version),
@@ -305,7 +305,13 @@ class TestKimiK3Contract(unittest.TestCase):
                     cfg.cuda_graph_config = SimpleNamespace(
                         decode=SimpleNamespace(backend=backend)
                     )
-                    _, reasons = binding.megakernel_disable_reasons(
+                    if hasattr(binding, "ForwardBinding"):
+                        from sgl_nvidia_mega.binding import BINDING
+
+                        admission = BINDING
+                    else:
+                        admission = binding
+                    _, reasons = admission.megakernel_disable_reasons(
                         cfg=cfg, hf_config=hf_config, isa="sm_103"
                     )
                     self.assertEqual(
