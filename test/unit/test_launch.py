@@ -5,21 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 from msgspec.structs import replace
+from sglang.srt.kernel_plugins.megakernel.validation import (
+    megakernel_config_disable_reasons,
+)
 from sglang.srt.model_executor.cuda_graph_config import default_cuda_graph_config
 
 from sgl_nvidia_mega.common.launch import SGLANG_READS
-from sgl_nvidia_mega.common.spec import API_VERSION, NvidiaRequirements
+from sgl_nvidia_mega.common.spec import NvidiaRequirements
 from sgl_nvidia_mega.muse_spark import HF_CONFIG
 from sgl_nvidia_mega.muse_spark.spec import SPEC, VERIFY_SPEC
-
-if API_VERSION == 5:
-    from sglang.srt.kernel_plugins.nvidia.binding import (
-        megakernel_config_disable_reasons,
-    )
-else:
-    from sglang.srt.kernel_plugins.megakernel.validation import (
-        megakernel_config_disable_reasons,
-    )
 
 LAUNCH_ARGS = SGLANG_READS["srt/arg_groups/fields/*.py"]
 
@@ -71,10 +65,7 @@ def test_each_default_is_enforced_and_reported_once(arg):
     expected = [f"{arg}={value!r} is in use and test does not accept it"]
     if arg == "lora_paths":
         expected.insert(0, "enable_lora=True is in use and test does not accept it")
-    if API_VERSION == 5:
-        assert spec.config_disable_reasons is None
-    else:
-        assert spec.config_disable_reasons(cfg, None) == expected
+    assert spec.config_disable_reasons(cfg, None) == expected
     assert (
         megakernel_config_disable_reasons(spec=spec, cfg=cfg, hf_config=None)
         == expected
