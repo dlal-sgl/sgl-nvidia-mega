@@ -70,6 +70,7 @@ def _refusal(text=None, dtype="bfloat16", isa="sm_103", **args) -> str:
         text_config=SimpleNamespace(**{**TEXT_CONFIG, **(text or {})}),
     )
     with (
+        patch.object(guards, "current_platform", SimpleNamespace(is_cuda=lambda: True)),
         patch.object(guards, "plugin_reasons", return_value=[]),
         patch.object(
             guards,

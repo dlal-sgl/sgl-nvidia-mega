@@ -66,6 +66,7 @@ def _refusal(hf=None, dtype="bfloat16", isa="sm_103", env=None, **args) -> str:
     )
     with (
         contextlib.ExitStack() as stack,
+        patch.object(guards, "current_platform", SimpleNamespace(is_cuda=lambda: True)),
         patch.object(guards, "plugin_reasons", return_value=[]),
         patch.object(
             guards,
