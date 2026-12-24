@@ -24,7 +24,7 @@ from .shape_policy import VERIFY_QUERIES, token_widths
 
 # Names read from SGLang internals. A contract test checks these before GPU use.
 SGLANG_READS = {
-    "srt/kernel_plugins/nvidia/binding.py|srt/megakernels/binding.py": (
+    "srt/kernel_plugins/megakernel/binding.py+srt/kernel_plugins/megakernel/views.py|srt/kernel_plugins/nvidia/binding.py|srt/megakernels/binding.py": (
         "HybridStepView",
         "aux_hidden_states",
         "block_table",

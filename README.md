@@ -7,7 +7,7 @@ and programmatic dependent launch, instead of op by op.
 
 The package is an SGLang
 [general plugin](https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/plugin.mdx).
-Start SGLang with `--enable-nvidia-megakernel` and it checks the setup at
+Start SGLang with `--enable-megakernel` and it checks the setup at
 startup, builds the megakernel after the model loads, and runs the covered steps
 with it; every other step runs SGLang's own code, and every rank logs
 `NVIDIA megakernel: active (…)`. Without the flag, SGLang runs untouched.
@@ -38,9 +38,10 @@ default, behind its own switches); see [docs/spec_step.md](docs/spec_step.md).
 ## Installation
 
 Use SGLang's CUDA 13 image, which provides SGLang, FlashInfer, CuTe DSL and the
-CUDA Python bindings. The package needs an SGLang with the megakernel plugin
-interface (`sglang.kernels.plugin_kernels.nvidia`); some models need further
-SGLang bindings, listed on their pages. Then:
+CUDA Python bindings. This package requires the shared API v5 registry in
+`sglang.kernels.plugin_kernels.megakernel.spec`. The NVIDIA-specific spec
+and requirements live in [common/spec.py](sgl_nvidia_mega/common/spec.py).
+Some models need additional SGLang bindings listed on their pages.
 
 ```bash
 git clone https://github.com/sgl-project/sgl-nvidia-mega.git
@@ -63,7 +64,7 @@ python -m sglang.launch_server \
   --engram-config '{"placement": "cpu"}' \
   --speculative-algorithm DSPARK \
   --speculative-dspark-block-size 5 \
-  --enable-nvidia-megakernel
+  --enable-megakernel
 ```
 
 Each model page has its launch command. An unsupported setup stops the server

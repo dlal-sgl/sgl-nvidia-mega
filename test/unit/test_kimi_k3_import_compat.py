@@ -8,10 +8,7 @@ import ast
 import builtins
 import unittest
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
-from unittest.mock import patch
-
-from sgl_nvidia_mega import _sglang_spec
+from types import SimpleNamespace
 
 KIMI = Path(__file__).resolve().parents[2] / "sgl_nvidia_mega/kimi_k3"
 BINDING = "sglang.srt.kernel_plugins.nvidia.binding"
@@ -136,49 +133,6 @@ class TestKimiK3ImportCompatibility(unittest.TestCase):
                     run()
                 self.assertIs(caught.exception, error)
                 self.assertEqual(len(calls), 2)
-
-
-class TestSharedSpecImportCompatibility(unittest.TestCase):
-    def setUp(self):
-        _sglang_spec.load_spec.cache_clear()
-        self.addCleanup(_sglang_spec.load_spec.cache_clear)
-
-    def test_prefers_shared_spec_and_forwards_the_original_type(self):
-        module = ModuleType("shared_spec")
-        step = object()
-        module.Step = step
-        with patch.object(_sglang_spec, "import_module", return_value=module) as load:
-            self.assertIs(_sglang_spec.Step, step)
-            self.assertIs(_sglang_spec.load_spec(), module)
-        load.assert_called_once_with("sglang.kernels.plugin_kernels.megakernel.spec")
-
-    def test_falls_back_when_the_spec_namespace_is_absent(self):
-        shared, old = _sglang_spec._SPEC_MODULES
-        for installed in (old, _sglang_spec._LEGACY_SPEC):
-            module = ModuleType(installed)
-
-            def load(name):
-                if name == installed:
-                    return module
-                raise ModuleNotFoundError(name=name.rsplit(".", 1)[0])
-
-            with (
-                self.subTest(installed=installed),
-                patch.object(
-                    _sglang_spec, "import_module", side_effect=load
-                ) as importer,
-            ):
-                self.assertIs(_sglang_spec.load_spec(), module)
-                self.assertEqual(importer.call_args_list[0].args, (shared,))
-            _sglang_spec.load_spec.cache_clear()
-
-    def test_broken_shared_module_fails_without_trying_legacy(self):
-        broken = ModuleNotFoundError(name="torch")
-        with patch.object(_sglang_spec, "import_module", side_effect=broken) as load:
-            with self.assertRaises(ModuleNotFoundError) as caught:
-                _sglang_spec.load_spec()
-        self.assertIs(caught.exception, broken)
-        load.assert_called_once_with("sglang.kernels.plugin_kernels.megakernel.spec")
 
 
 if __name__ == "__main__":

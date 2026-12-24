@@ -16,31 +16,30 @@ from __future__ import annotations
 
 import os
 
-from sgl_nvidia_mega._sglang_spec import (
-    MegakernelSpec,
+from sglang.kernels.plugin_kernels.megakernel.spec import (
     Numerics,
     NumericsKind,
-    launch_options,
-    make_requirements,
-    provider_api_version,
+)
+
+from sgl_nvidia_mega.common.spec import (
+    API_VERSION,
+    NvidiaMegakernelSpec,
+    NvidiaRequirements,
 )
 from sgl_nvidia_mega.muse_spark import HF_CONFIG
 from sgl_nvidia_mega.muse_spark.plan import MAX_ROWS
 
 # The SGLang names this module reads (test/unit/test_contract.py pins them against the supported SGLang)
 SGLANG_READS = {
-    "kernels/plugin_kernels/nvidia/spec.py|srt/megakernels/spec.py": (
-        "MegakernelSpec",
+    "kernels/plugin_kernels/megakernel/spec.py": (
+        "server_args",
+        "device_targets",
         "Numerics",
         "NumericsKind",
-        "Requirements",
     ),
     "srt/model_executor/runner/__init__.py": ("get_is_capture_mode",),
 }
 
-
-# the SGLang megakernel contract this spec is written against
-API_VERSION = provider_api_version()
 
 EAGER_TEST_SWITCHES = ("SGLANG_NVIDIA_MEGAKERNEL_PARITY",)
 
@@ -80,7 +79,7 @@ COMPONENT_ISAS = {
     "sm103": frozenset({"sm_103"}),
 }
 
-REQUIREMENTS = make_requirements(
+REQUIREMENTS = NvidiaRequirements(
     device_targets=DEVICE_TARGETS,
     tp_sizes=frozenset({4}),
     dtypes=frozenset({"bfloat16"}),
@@ -144,12 +143,9 @@ def _build(model, hf_config, ctx):
     return runtime.build(model, ctx)
 
 
-SPEC = MegakernelSpec(
+SPEC = NvidiaMegakernelSpec(
     name="Muse Spark Open",
-    **launch_options(
-        REQUIREMENTS,
-        "speculative_algorithm",
-    ),
+    requires=REQUIREMENTS,
     numerics=NUMERICS,
     max_rows=MAX_ROWS,
     build=_build,

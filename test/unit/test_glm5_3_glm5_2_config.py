@@ -12,13 +12,11 @@ from unittest.mock import patch
 import pytest
 from sglang.srt.environ import envs
 
-try:
-    from sglang.srt.kernel_plugins.nvidia import binding as sglang_runtime
-except ModuleNotFoundError:  # SGLang before sgl-project/sglang#45389
-    from sglang.srt.megakernels import runtime as sglang_runtime
-
 from sgl_nvidia_mega import plugin
+from sgl_nvidia_mega.common.host import host_module
 from sgl_nvidia_mega.glm5_3 import TP_SIZE, draft, spec
+
+sglang_runtime = host_module()
 
 # The top-level fields of config.json in nvidia/GLM-5.2-NVFP4 at revision
 # 53e0691e21895a3863a606dfd12910c69eba94ab (its git blob

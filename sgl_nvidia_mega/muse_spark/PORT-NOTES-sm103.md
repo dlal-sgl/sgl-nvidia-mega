@@ -57,9 +57,6 @@ the verify sampling and the draft KV append eager between them; prefill runs SGL
 
 ## Open
 
-- `--enable-nvidia-megakernel` cannot be used with SGLang `306ccf6`: `muse_spark.spec` declares
-  `NumericsKind.TOLERANCE` with `tolerances={}`, which SGLang's `Numerics` rejects at import. The components register
-  through the plugin entry point either way.
 - SGLang's all-reduce logs `multicast = False` at TP4 on a GB300: its sm_100-family table has no multicast block count
   for 4 ranks. Multicast itself works on these nodes.
 - `gemm_pick` / `gemm_lt` rules were measured on another architecture and are not tuned for GB300.

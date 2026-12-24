@@ -4,11 +4,13 @@
 registry and no hook on SGLang's code, except the parity test's own."""
 
 import pytest
+from sglang.kernels.plugin_kernels.megakernel import spec as registry
 
 from sgl_nvidia_mega import plugin
-from sgl_nvidia_mega._sglang_spec import load_spec
-
-registry = load_spec()
+from sgl_nvidia_mega.common.spec import (
+    NvidiaMegakernelSpec,
+    NvidiaRequirements,
+)
 
 
 @pytest.fixture
@@ -31,7 +33,11 @@ def test_register_registers_every_spec_and_no_hook(hooks, monkeypatch):
     # Every registered path resolves to the spec SGLang checks.
     for architecture, _ in plugin.SPECS:
         spec, why = registry.find_spec(architectures=[architecture], isa="sm_103")
-        assert spec is not None, (architecture, why)
+        assert isinstance(spec, registry.MegakernelSpec), (architecture, why)
+        assert isinstance(spec.requires, registry.Requirements), architecture
+        assert isinstance(spec, NvidiaMegakernelSpec), (architecture, why)
+        assert isinstance(spec.requires, NvidiaRequirements), architecture
+        assert spec.api_version == registry.MEGAKERNEL_API_VERSION, architecture
 
 
 def test_the_parity_sort_hook_registers_only_for_its_test(hooks, monkeypatch):

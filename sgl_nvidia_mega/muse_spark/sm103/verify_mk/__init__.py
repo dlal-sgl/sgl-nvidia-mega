@@ -154,7 +154,7 @@ def register() -> bool:
 def _around_install(original: Callable, *args, **kwargs):
     out = original(
         *args, **kwargs
-    )  # SGLang's own megakernel API (off unless --enable-nvidia-megakernel)
+    )  # SGLang's own megakernel API (off unless --enable-megakernel)
     if not kwargs.get("is_draft", True):
         install(kwargs["model"], kwargs["capture_tail_hooks"])
     return out
