@@ -41,7 +41,7 @@ def registered(monkeypatch):
 # The measured TP8 server (the speculative algorithm as resolved: NEXTN is EAGLE)
 DOCUMENTED = dict(
     model_path="dummy",
-    enable_nvidia_megakernel=True,
+    enable_megakernel=True,
     tp_size=8,
     nnodes=2,
     kv_cache_dtype="fp8_e4m3",

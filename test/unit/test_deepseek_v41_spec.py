@@ -35,7 +35,7 @@ registry = load_spec()
 
 DOCUMENTED = dict(
     model_path="dummy",
-    enable_nvidia_megakernel=True,
+    enable_megakernel=True,
     tp_size=4,
     kv_cache_dtype="fp8_e4m3",
     speculative_algorithm="DSPARK",
